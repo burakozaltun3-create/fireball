@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fireball – The Fire Within</title>
+<link rel="preload" as="image" href="post8v2.jpg">
+<link rel="preload" as="image" href="yedincigorselv2.png">
+<link rel="preload" as="image" href="yedincigorsel.png">
+
+
+  <!-- Tailwind (CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fonts used in original code -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Teko:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root { color-scheme: dark; }
+        .text-glow { text-shadow: 0 0 30px rgba(220, 38, 38, 0.6); }
+
+    @keyframes spark {
+      0% { transform: translateY(0) scale(1); opacity: 0; }
+      20% { opacity: 0.8; }
+      100% { transform: translateY(-100vh) scale(0); opacity: 0; }
+    }
+    .animate-spark { animation: spark linear infinite; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0); }
+      50% { transform: translateY(-20px) rotate(2deg); }
+    }
+    .animate-float { animation: float 6s ease-in-out infinite; }
+
+    .world-map-bg {
+      background-image: url('https://upload.wikimedia.org/wikipedia/commons/e/ec/World_map_blank_without_borders.svg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+
+      /* Higher readability + premium red tone */
+      filter: invert(1) brightness(0.22) contrast(1.35) sepia(1) saturate(7) hue-rotate(-35deg);
+
+      /* Keep base opacity controlled from the element class */
+      opacity: 1;
+    }
+
+    /* Custom cursor is hidden on small screens, same behavior as original (hidden md:block) */
+    .cursor-ring, .cursor-dot { display:none; }
+    @media (min-width: 768px) {
+      .cursor-ring, .cursor-dot { display:block; }
+    }
+  
+    /* --- Local Brand Fonts (TTF) --- */
+    @font-face {
+      font-family: 'ACC';
+      src: url('./ACC.TTF') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'ACC';
+      src: url('./ACCI.TTF') format('truetype');
+      font-weight: 400;
+      font-style: italic;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'ACC';
+      src: url('./ACCB.TTF') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'ACC';
+      src: url('./ACCBI.TTF') format('truetype');
+      font-weight: 700;
+      font-style: italic;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'ArialNarrow';
+      src: url('./ARIALN.TTF') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'ArialNarrow';
+      src: url('./ARIALNB.TTF') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'NotoKufiArabic';
+      src: url('./NotoKufiArabic-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'NotoKufiArabic';
+      src: url('./NotoKufiArabic-Medium.ttf') format('truetype');
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    /* Apply brand fonts */
+    .font-heading { font-family: 'ACC', sans-serif; }
+    .font-body { font-family: 'ArialNarrow', sans-serif; }
+
+    /* Use this class where Arabic text is needed */
+    .font-arabic { font-family: 'NotoKufiArabic', sans-serif; }
+
+  
+    /* --- Image placeholder blocks for easy swapping --- */
+    .img-slot {
+      position: relative;
+      overflow: hidden;
+      border-radius: 1.5rem;
+      border: 1px dashed rgba(220,38,38,0.35);
+      background: rgba(0,0,0,0.35);
+    }
+    .img-slot::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(220,38,38,0.18), rgba(0,0,0,0) 60%),
+        radial-gradient(circle at 70% 60%, rgba(220,38,38,0.10), rgba(0,0,0,0) 55%);
+      pointer-events: none;
+    }
+    .img-slot-label {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-family: 'ArialNarrow', sans-serif;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      font-size: 10px;
+      color: rgba(255,255,255,0.55);
+      pointer-events: none;
+    }
+    .img-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+  
+/* --- HERO COLLAGE BACKGROUND (local images) --- */
+#home { background: #050506; }
+.hero-collage {
+  position:absolute; inset:0;
+  z-index:0;
+  display:grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  grid-template-rows: 1.1fr 0.9fr 1fr;
+  gap: 14px;
+  padding: clamp(14px, 2.2vw, 26px);
+  opacity: 0.95;
+  filter: saturate(1.05) contrast(1.08);
+}
+.hero-collage .tile{
+  position:relative;
+  border-radius: 22px;
+  overflow:hidden;
+  transform: translateZ(0);
+  box-shadow: 0 18px 60px rgba(0,0,0,0.55);
+}
+.hero-collage .tile::after{
+  content:"";
+  position:absolute; inset:0;
+  background: radial-gradient(120% 120% at 20% 10%, rgba(255,120,60,0.22), rgba(0,0,0,0.40) 55%, rgba(0,0,0,0.80));
+  pointer-events:none;
+}
+.hero-collage img{
+  width:100%; height:100%;
+  object-fit:cover;
+  display:block;
+  transform: scale(1.03);
+}
+.hero-collage .tile:hover img{ transform: scale(1.07); transition: transform .6s ease; }
+
+.hero-collage .t1{ grid-column:1 / span 2; grid-row:1; }
+.hero-collage .t2{ grid-column:3; grid-row:1; }
+.hero-collage .t3{ grid-column:1; grid-row:2; }
+.hero-collage .t4{ grid-column:2 / span 2; grid-row:2; }
+.hero-collage .t5{ grid-column:1; grid-row:3; }
+.hero-collage .t6{ grid-column:2; grid-row:3; }
+.hero-collage .t7{ grid-column:3; grid-row:3; }
+
+.hero-vignette{
+  position:absolute; inset:0;
+  z-index:1;
+  background:
+    radial-gradient(80% 80% at 75% 40%, rgba(255,60,0,0.22), rgba(0,0,0,0) 55%),
+    radial-gradient(85% 95% at 25% 55%, rgba(0,0,0,0.72), rgba(0,0,0,0.92)),
+    linear-gradient(90deg, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.55) 45%, rgba(0,0,0,0.18) 100%);
+  pointer-events:none;
+}
+#home > *:not(.hero-collage):not(.hero-vignette){ position:relative; z-index:2; }
+
+/* Mobile: simplify collage to avoid clutter */
+@media (max-width: 900px){
+  .hero-collage{ grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr 1fr; gap: 10px; }
+  .hero-collage .t1{ grid-column:1 / span 2; grid-row:1; }
+  .hero-collage .t2{ grid-column:1; grid-row:2; }
+  .hero-collage .t4{ grid-column:2; grid-row:2; }
+  .hero-collage .t5{ grid-column:1; grid-row:3; }
+  .hero-collage .t6{ grid-column:2; grid-row:3; }
+  .hero-collage .t3, .hero-collage .t7{ display:none; }
+}
+
+</style>
+</head>
+
+<body class="min-h-screen bg-[#050505] text-white font-sans selection:bg-red-600 selection:text-white overflow-x-hidden relative">
+
+  <!-- Custom Cursor -->
+  <div id="cursorRing"
+       class="cursor-ring fixed w-8 h-8 border border-red-500 rounded-full pointer-events-none z-[100] transition-transform duration-75 ease-out"
+       style="left: 0px; top: 0px; transform: translate(-50%, -50%);"></div>
+  <div id="cursorDot"
+       class="cursor-dot fixed w-1.5 h-1.5 bg-red-500 rounded-full pointer-events-none z-[100]"
+       style="left: 0px; top: 0px; transform: translate(-50%, -50%);"></div>
+
+  <!-- Background Particles -->
+  <div id="particlesLayer" class="fixed inset-0 pointer-events-none z-0"></div>
+
+  <!-- Contact Modal -->
+  <div id="contactModal" class="fixed inset-0 z-[110] hidden items-center justify-center p-6">
+    <div id="contactBackdrop" class="absolute inset-0 bg-black/95 backdrop-blur-2xl"></div>
+
+    <div class="relative w-full max-w-4xl bg-zinc-950 border border-red-600/30 p-8 md:p-16 rounded-2xl overflow-hidden shadow-[0_0_100px_rgba(220,38,38,0.2)]">
+      <button id="contactCloseBtn" class="absolute top-8 right-8 text-gray-500 hover:text-white transition-colors" aria-label="Close contact modal">
+        <!-- X icon (inline) -->
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>
+        </svg>
+      </button>
+
+      <div class="grid md:grid-cols-2 gap-16 items-center">
+        <div>
+          <h2 class="font-heading text-7xl mb-6 tracking-tighter uppercase">JOIN THE <br /><span class="text-red-600 italic">FORCE</span></h2>
+          <p class="font-body text-gray-400 text-[10px] tracking-widest leading-loose mb-10 uppercase">Experience the energy of the world with ProIstanbul assurance.</p>
+
+          <div class="space-y-8">
+            <div class="flex items-center gap-6">
+              <!-- Mail icon -->
+              <svg class="text-red-600" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                   viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1 1 0 0 1-1.06 0L2 7"></path>
+              </svg>
+              <div>
+                <div class="text-[10px] text-gray-500 uppercase tracking-widest mb-1">E-Mail</div>
+                <div class="font-heading text-2xl tracking-wide">ozgul@proistanbul.com</div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-6">
+              <!-- Globe icon -->
+              <svg class="text-red-600" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                   viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M2 12h20"></path>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z"></path>
+              </svg>
+              <div>
+                <div class="text-[10px] text-gray-500 uppercase tracking-widest mb-1">Corporate</div>
+                <div class="font-heading text-2xl tracking-wide">proistanbul.com</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hidden md:block opacity-10">
+          <img id="logoModalImg" alt="Fireball logo" class="w-full grayscale" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <nav id="topNav" class="fixed w-full z-50 transition-all duration-500 bg-transparent py-6">
+    <div class="container mx-auto px-6 flex justify-between items-center">
+      <img id="logoNavImg" alt="Fireball" class="h-10 md:h-14 object-contain" />
+
+      <div class="hidden md:flex items-center gap-12 text-sm font-body tracking-[0.3em]">
+        <a href="#home" class="hover:text-red-500 transition-colors uppercase">HOME</a>
+        <a href="#story" class="hover:text-red-500 transition-colors uppercase">STORY</a>
+        <a href="#formula" class="hover:text-red-500 transition-colors uppercase">FORMULA</a>
+        <a href="#gallery" class="hover:text-red-500 transition-colors uppercase">GALLERY</a>
+        <a href="#gallery" class="hover:text-red-500 transition-colors uppercase">GALLERY</a>
+        <button id="feelPowerBtnDesktop" class="px-8 py-2 border border-red-600 hover:bg-red-600 transition-all text-white font-heading text-xl tracking-widest">
+          FEEL THE POWER
+        </button>
+      </div>
+
+      <button id="menuBtnMobile" class="md:hidden" aria-label="Open menu">
+        <!-- Menu icon -->
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="6" x2="20" y2="6"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="18" x2="20" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Menu (simple, same links) -->
+    <div id="mobileMenu" class="md:hidden hidden border-t border-red-600/20 bg-black/95 backdrop-blur-xl">
+      <div class="px-6 py-6 flex flex-col gap-5 font-body tracking-[0.3em] text-sm">
+        <a href="#home" class="hover:text-red-500 transition-colors uppercase">HOME</a>
+        <a href="#story" class="hover:text-red-500 transition-colors uppercase">STORY</a>
+        <a href="#formula" class="hover:text-red-500 transition-colors uppercase">FORMULA</a>
+        <a href="#gallery" class="hover:text-red-500 transition-colors uppercase">GALLERY</a>
+        <button id="feelPowerBtnMobile" class="mt-2 px-8 py-2 border border-red-600 hover:bg-red-600 transition-all text-white font-heading text-xl tracking-widest self-start">
+          FEEL THE POWER
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section id="home" class="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden">
+
+    <!-- HERO COLLAGE BACKGROUND -->
+    <div class="hero-collage" aria-hidden="true">
+      
+      <div class="tile t1">
+        <img src="morethanyouseepost.jpg" alt="Runner shadow" loading="eager" onerror="console.error('Missing image:', this.src); this.style.display='none';">
+      </div>
+    
+      <div class="tile t2">
+        <img src="refrigeratorst.jpg" alt="Fridge grab" loading="eager" onerror="console.error('Missing image:', this.src); this.style.display='none';">
+      </div>
+    
+      <div class="tile t3">
+        <img src="Power.jpg" alt="Power pack" loading="eager" onerror="console.error('Missing image:', this.src); this.style.display='none';">
+      </div>
+    
+      <div class="tile t4">
+        <img src="lavrockst.jpg" alt="Lava hero" loading="eager" onerror="console.error('Missing image:', this.src); this.style.display='none';">
+      </div>
+    
+      <div class="tile t5">
+        <img src="Baz1.png" alt="Baz" loading="eager" onerror="console.error('Missing image:', this.src); this.style.display='none';">
+      </div>
+    
+      <div class="tile t6">
+        <img src="Post1Generic.jpg" alt="Generic post" loading="eager" onerror="console.error('Missing image:', this.src); this.style.display='none';">
+      </div>
+    
+      <div class="tile t7">
+        <img src="altincigorsel1.png" alt="Studio" loading="eager" onerror="console.error('Missing image:', this.src); this.style.display='none';">
+      </div>
+    
+    </div>
+    <div class="hero-vignette" aria-hidden="true"></div>
+
+    <div class="container mx-auto px-6 grid md:grid-cols-2 gap-12 items-center relative z-10">
+      <div class="text-center md:text-left">
+        <h1 class="font-heading text-[8rem] md:text-[14rem] leading-[0.75] font-bold mb-8 uppercase tracking-tighter">
+          THE FIRE <br /><span class="text-red-600 italic text-glow">WITHIN</span>
+        </h1>
+        <p class="font-body text-gray-400 text-[11px] max-w-sm mb-10 leading-loose tracking-[0.3em] uppercase">
+          Pure energy from the world's depths. No sugar, no limits.
+        </p>
+
+        <button id="igniteNowBtn" class="group flex items-center gap-4 font-heading text-3xl tracking-widest hover:text-red-500 transition-colors mx-auto md:mx-0">
+          IGNITE NOW
+          <svg class="group-hover:translate-x-4 transition-transform" xmlns="http://www.w3.org/2000/svg" width="28" height="28"
+               viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="relative flex justify-center perspective-1000">
+        <div id="tiltWrapper" class="transition-transform duration-300 ease-out" style="transform: rotateY(0deg) rotateX(0deg)">
+          <img id="productHeroImg" class="w-64 md:w-[480px] animate-float drop-shadow-[0_0_120px_rgba(220,38,38,0.4)]" alt="Fireball product" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Formula / Ingredients Section -->
+  <section id="formula" class="relative py-40 bg-[#080808] border-y border-white/5 overflow-hidden">
+    <div class="container mx-auto px-6 relative z-10">
+      <div class="grid lg:grid-cols-12 gap-16 items-center">
+
+        <div id="ingredientsLeft" class="lg:col-span-4 space-y-12 order-2 lg:order-1"></div>
+
+        <div class="lg:col-span-4 flex flex-col items-center justify-center order-1 lg:order-2">
+          <div class="relative">
+            <div class="absolute inset-0 bg-red-600/20 blur-[100px] animate-pulse rounded-full"></div>
+            <img id="productFormulaImg" class="w-48 md:w-64 relative z-10 drop-shadow-[0_0_50px_rgba(220,38,38,0.3)]" alt="Fireball product" />
+          </div>
+          <div class="mt-12 text-center">
+            <h2 class="font-heading text-6xl md:text-8xl tracking-tighter uppercase mb-4 leading-[0.8]">
+              ENERGY <br /><span class="text-red-600 italic">MATRIX</span>
+            </h2>
+            <div class="flex items-center justify-center gap-4">
+              <span class="w-12 h-[1px] bg-red-600"></span>
+              <!-- Beaker icon -->
+              <svg class="text-red-600" xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                   viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 3v3"></path><path d="M15 3v3"></path>
+                <path d="M7 6h10"></path>
+                <path d="M8 6v14l-2 2h12l-2-2V6"></path>
+                <path d="M9 14h6"></path>
+              </svg>
+              <span class="w-12 h-[1px] bg-red-600"></span>
+            </div>
+          </div>
+        </div>
+
+        <div id="ingredientsRight" class="lg:col-span-4 space-y-12 order-3"></div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Story Section -->
+  <section id="story" class="relative py-40 bg-zinc-950 overflow-hidden border-t border-red-600/10">
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-red-600/10 rounded-full blur-[150px] pointer-events-none"></div>
+
+    <div class="container mx-auto px-6 relative z-10">
+      <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-32">
+          <h4 class="font-body text-red-600 font-bold tracking-[0.8em] text-xs mb-6 uppercase">Genesis</h4>
+          <h2 class="font-heading text-8xl md:text-[11rem] leading-none mb-12 tracking-tighter uppercase">
+            WORLD'S <br /><span class="text-red-600 italic">ENERGY</span>
+          </h2>
+          <div class="w-24 h-1 bg-red-600 mx-auto"></div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-20 items-start mb-32">
+          <div class="space-y-8">
+            <h3 class="font-heading text-5xl italic text-red-600 tracking-tight">Core Strength</h3>
+            <p class="font-body text-gray-400 leading-loose text-sm tracking-widest uppercase">
+              True energy is not found on the surface; it is hidden in the depths. The massive heat of the core, surging through the crust as liquid fire, is the ultimate expression of pure will.
+            </p>
+            <div class="p-8 border border-white/5 bg-black/40 backdrop-blur-sm">
+              <p class="font-body text-[11px] text-gray-500 italic leading-relaxed uppercase">
+                "At the point where fire and lava collide, the most fundamental fuel of life is born. We bottled that force."
+              </p>
+            </div>
+          </div>
+
+          <div class="relative">
+            <div class="aspect-square bg-gradient-to-br from-red-600 to-orange-600 rounded-full blur-[100px] opacity-20 absolute inset-0 animate-pulse"></div>
+            <div class="relative z-10 border border-white/10 p-4 bg-zinc-900/50 backdrop-blur-md">
+              <div class="h-96 w-full flex items-center justify-center overflow-hidden relative img-slot">
+                <img id="storyVisualImg" src="" alt="Story visual" class="absolute inset-0 w-full h-full object-cover opacity-70" />
+                <div class="img-slot-label">ADD STORY VISUAL</div>
+                <div class="text-center space-y-4 relative z-20">
+                  <!-- Flame icon -->
+                  <svg class="text-red-600 mx-auto w-16 h-16 animate-pulse" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                       stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8.5 14.5A2.5 2.5 0 0 0 11 17h1a2 2 0 0 0 2-2c0-1.38-.71-2.63-1.83-3.35A3.5 3.5 0 0 1 12 5c-2.78 2.45-4 5.5-4 8.5a3.5 3.5 0 0 0 .5 1.0Z"></path>
+                    <path d="M12 22s8-4 8-10a8 8 0 0 0-16 0c0 6 8 10 8 10Z"></path>
+                  </svg>
+                  <span class="font-heading text-4xl block tracking-widest italic">MAGMA CORE</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- World Map Section -->
+  <section class="py-32 bg-[#030303] overflow-hidden border-t border-white/5">
+    <div class="container mx-auto px-6 text-center mb-24">
+      <h2 class="font-heading text-8xl md:text-[10rem] tracking-tighter mb-4 leading-none uppercase">
+        GLOBAL <br /><span class="text-red-600 italic">DOMINANCE</span>
+      </h2>
+      <p class="font-body text-[10px] tracking-[0.8em] text-gray-600 uppercase">Real-Time Distribution Network</p>
+    </div>
+
+    <div class="relative w-full max-w-[1400px] mx-auto px-6">
+      <div class="relative aspect-[16/8] w-full bg-zinc-950/50 rounded-[2rem] border border-red-600/10 overflow-hidden shadow-[0_0_80px_rgba(220,38,38,0.08)]">
+        <div class="absolute inset-0 world-map-bg opacity-70 mix-blend-screen scale-110"></div>
+        <div class="absolute inset-0 pointer-events-none" style="
+          background:
+            radial-gradient(circle at 50% 55%, rgba(220,38,38,0.22), rgba(0,0,0,0) 55%),
+            radial-gradient(circle at 20% 40%, rgba(220,38,38,0.10), rgba(0,0,0,0) 45%),
+            radial-gradient(circle at 80% 60%, rgba(220,38,38,0.08), rgba(0,0,0,0) 50%);
+        "></div>
+
+        <div id="mapPinsLayer" class="absolute inset-0"></div>
+        <div class="absolute inset-0 pointer-events-none shadow-[inset_0_0_80px_rgba(0,0,0,0.65)]"></div>
+      </div>
+
+      <div id="locationCards" class="mt-16 grid grid-cols-2 md:grid-cols-4 gap-6"></div>
+    </div>
+  </section>
+
+  
+  <!-- Visual Gallery (Placeholders) -->
+  <section id="gallery" class="py-32 bg-[#050505] border-t border-white/5">
+    <div class="container mx-auto px-6">
+      <div class="text-center mb-16">
+        <h2 class="font-heading text-7xl md:text-9xl tracking-tighter uppercase leading-none">
+          VISUAL <span class="text-red-600 italic">ARSENAL</span>
+        </h2>
+        <p class="font-body text-[10px] tracking-[0.6em] text-gray-500 uppercase mt-6">
+          Drop-in image slots (you’ll share visuals, we’ll plug them in)
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-12 gap-6">
+        <div class="md:col-span-7 img-slot aspect-[16/10]">
+          <img id="galleryImg1" src="" alt="Gallery image 1" />
+          <div class="img-slot-label">HERO / KEY VISUAL</div>
+        </div>
+
+        <div class="md:col-span-5 grid gap-6">
+          <div class="img-slot aspect-[16/10]">
+            <img id="galleryImg2" src="" alt="Gallery image 2" />
+            <div class="img-slot-label">PRODUCT SHOT</div>
+          </div>
+          <div class="img-slot aspect-[16/10]">
+            <img id="galleryImg3" src="" alt="Gallery image 3" />
+            <div class="img-slot-label">LIFESTYLE</div>
+          </div>
+        </div>
+
+        <div class="md:col-span-12 img-slot aspect-[21/8]">
+          <img id="galleryImg4" src="" alt="Gallery image 4" />
+          <div class="img-slot-label">BANNER / BILLBOARD</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Footer -->
+  <footer class="py-24 border-t border-white/5 bg-black">
+    <div class="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-12">
+      <div class="flex flex-col items-center md:items-start">
+        <div class="font-heading text-6xl tracking-tighter mb-2">FIREBALL<span class="text-red-600">®</span></div>
+        <p class="font-body text-[9px] text-gray-600 tracking-[0.5em] uppercase">ProIstanbul Beverage Group</p>
+      </div>
+      <div class="flex gap-16 font-body text-[10px] text-gray-500 uppercase tracking-[0.4em]">
+        <a href="https://proistanbul.com" target="_blank" rel="noreferrer" class="hover:text-white transition-colors">CORPORATE</a>
+        <a href="#" class="hover:text-white transition-colors">INSTAGRAM</a>
+        <a href="#" class="hover:text-white transition-colors">TWITTER</a>
+      </div>
+      <div class="font-body text-[9px] text-gray-700 tracking-[0.3em] uppercase">© 2024 FIREBALL. WORLD'S ENERGY BOTTLED.</div>
+    </div>
+  </footer>
+
+  <script>
+    // --- Assets (same names as original React) ---
+    const productImg = "product.png";
+    const logoImg = "fireballlogo.png";
+
+    // Image error handler (same fallback behavior)
+    function handleImageError(imgEl) {
+      imgEl.onerror = null;
+      imgEl.src = "https://images.unsplash.com/photo-1622543925917-763c34d1538c?q=80&w=1000&auto=format&fit=crop";
+      imgEl.className += " opacity-50 blur-[2px]";
+    }
+
+    // Set images
+    const logoNavImg = document.getElementById("logoNavImg");
+    const logoModalImg = document.getElementById("logoModalImg");
+    const productHeroImg = document.getElementById("productHeroImg");
+    const productFormulaImg = document.getElementById("productFormulaImg");
+
+    [logoNavImg, logoModalImg].forEach(img => {
+      img.src = logoImg;
+      img.onerror = () => handleImageError(img);
+    });
+
+    [productHeroImg, productFormulaImg].forEach(img => {
+      img.src = productImg;
+      img.onerror = () => handleImageError(img);
+    });
+
+    // Data (same as original)
+    const ingredientData = [
+      { name: "CAFFEINE", value: "32mg/100ml", desc: "Pure focus and sustained alertness." },
+      { name: "VITAMIN B2", value: "RI %50", desc: "Riboflavin for cellular energy." },
+      { name: "VITAMIN B3", value: "RI %50", desc: "Niacin for metabolic efficiency." },
+      { name: "VITAMIN B5", value: "RI %50", desc: "Pantothenic acid for stamina." },
+      { name: "VITAMIN B6", value: "RI %50", desc: "Pyridoxine for brain function." },
+      { name: "VITAMIN B12", value: "RI %50", desc: "The ultimate energy converter." }
+    ];
+
+    const activeLocations = [
+      { name: "Saint Kitts & Nevis", x: "31.5%", y: "49.5%", region: "Caribbean" },
+      { name: "Egypt", x: "55.5%", y: "47.2%", region: "North Africa" },
+      { name: "Jordan", x: "57.8%", y: "44.5%", region: "Middle East" },
+      { name: "Syria", x: "58.2%", y: "41.8%", region: "Middle East" }
+    ];
+
+    // Render Ingredients (same Tailwind classes / structure)
+    function createIngredientItem(item, alignRight=false) {
+      const wrapper = document.createElement("div");
+      wrapper.className = alignRight
+        ? "group border-r-2 border-red-600/30 pr-8 text-right hover:border-red-600 transition-colors"
+        : "group border-l-2 border-red-600/30 pl-8 hover:border-red-600 transition-colors";
+
+      wrapper.innerHTML = `
+        <h4 class="font-heading text-4xl text-white mb-2 tracking-widest">${item.name}</h4>
+        <div class="font-body text-red-500 text-sm font-bold mb-3">${item.value}</div>
+        <p class="font-body text-gray-500 text-[10px] uppercase leading-loose tracking-widest">${item.desc}</p>
+      `;
+      return wrapper;
+    }
+
+    const left = document.getElementById("ingredientsLeft");
+    const right = document.getElementById("ingredientsRight");
+
+    ingredientData.slice(0,3).forEach(i => left.appendChild(createIngredientItem(i, false)));
+    ingredientData.slice(3).forEach(i => right.appendChild(createIngredientItem(i, true)));
+
+    // Render Map Pins + Cards
+    const mapPinsLayer = document.getElementById("mapPinsLayer");
+    const locationCards = document.getElementById("locationCards");
+
+    activeLocations.forEach((loc) => {
+      const pin = document.createElement("div");
+      pin.className = "absolute group/loc z-20";
+      pin.style.left = loc.x;
+      pin.style.top = loc.y;
+
+      pin.innerHTML = `
+        <div class="relative -translate-x-1/2 -translate-y-1/2">
+          <div class="absolute -inset-4 bg-red-600/20 rounded-full blur-lg animate-pulse"></div>
+          <div class="w-3 h-3 bg-red-600 rounded-full shadow-[0_0_15px_rgba(220,38,38,1)] cursor-pointer group-hover/loc:scale-150 transition-transform duration-300"></div>
+
+          <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-4 opacity-0 group-hover/loc:opacity-100 transition-all duration-500 translate-y-4 group-hover/loc:translate-y-0 pointer-events-none">
+            <div class="bg-zinc-900 border border-red-600/50 px-5 py-3 rounded-lg backdrop-blur-xl shadow-2xl">
+              <div class="font-heading text-2xl text-white whitespace-nowrap uppercase tracking-widest">${loc.name}</div>
+              <div class="text-[8px] font-body text-red-500 uppercase tracking-tighter mb-2">${loc.region}</div>
+              <div class="flex items-center gap-2">
+                <div class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></div>
+                <span class="text-[9px] font-body text-gray-400 uppercase">Status: Active</span>
+              </div>
+            </div>
+            <div class="w-3 h-3 bg-zinc-900 border-r border-b border-red-600/50 rotate-45 mx-auto -mt-1.5"></div>
+          </div>
+        </div>
+      `;
+      mapPinsLayer.appendChild(pin);
+
+      const card = document.createElement("div");
+      card.className = "group p-8 border border-white/5 bg-zinc-950/50 backdrop-blur-sm hover:border-red-600/40 transition-all duration-500 rounded-xl overflow-hidden relative";
+      card.innerHTML = `
+        <div class="absolute bottom-0 left-0 w-0 h-1 bg-red-600 group-hover:w-full transition-all duration-500"></div>
+        <div class="text-red-600 mb-4 opacity-40 group-hover:opacity-100">
+          <!-- MapPin icon -->
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+        </div>
+        <div class="text-white font-heading text-3xl uppercase tracking-tighter mb-1">${loc.name}</div>
+        <div class="text-[9px] text-gray-500 font-body tracking-[0.3em] uppercase italic">${loc.region}</div>
+      `;
+      locationCards.appendChild(card);
+    });
+
+    // Particles (same params / count)
+    const particlesLayer = document.getElementById("particlesLayer");
+    const particles = Array.from({ length: 40 }).map(() => ({
+      id: Math.random(),
+      x: Math.random() * 100,
+      y: Math.random() * 100 + 100,
+      size: Math.random() * 3 + 1,
+      duration: Math.random() * 4 + 2,
+      delay: Math.random() * 5
+    }));
+
+    particles.forEach((p) => {
+      const el = document.createElement("div");
+      el.className = "absolute bg-orange-600 rounded-full blur-[1px] opacity-25 animate-spark";
+      el.style.left = `${p.x}%`;
+      el.style.top = `${p.y}%`;
+      el.style.width = `${p.size}px`;
+      el.style.height = `${p.size}px`;
+      el.style.animationDuration = `${p.duration}s`;
+      el.style.animationDelay = `${p.delay}s`;
+      particlesLayer.appendChild(el);
+    });
+
+    // Scroll -> nav style (same threshold 50)
+    const topNav = document.getElementById("topNav");
+    function updateNav() {
+      const scrollY = window.scrollY || 0;
+      if (scrollY > 50) {
+        topNav.className = "fixed w-full z-50 transition-all duration-500 bg-black/95 backdrop-blur-xl py-3 border-b border-red-600/20";
+      } else {
+        topNav.className = "fixed w-full z-50 transition-all duration-500 bg-transparent py-6";
+      }
+    }
+    window.addEventListener("scroll", updateNav, { passive: true });
+    updateNav();
+
+    // Contact modal open/close
+    const contactModal = document.getElementById("contactModal");
+    const contactBackdrop = document.getElementById("contactBackdrop");
+    const contactCloseBtn = document.getElementById("contactCloseBtn");
+    const igniteNowBtn = document.getElementById("igniteNowBtn");
+    const feelPowerBtnDesktop = document.getElementById("feelPowerBtnDesktop");
+    const feelPowerBtnMobile = document.getElementById("feelPowerBtnMobile");
+
+    function openContact() {
+      contactModal.classList.remove("hidden");
+      contactModal.classList.add("flex");
+      document.documentElement.style.overflow = "hidden";
+      document.body.style.overflow = "hidden";
+    }
+    function closeContact() {
+      contactModal.classList.add("hidden");
+      contactModal.classList.remove("flex");
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
+    }
+    [igniteNowBtn, feelPowerBtnDesktop, feelPowerBtnMobile].forEach(btn => {
+      if (btn) btn.addEventListener("click", openContact);
+    });
+    contactBackdrop.addEventListener("click", closeContact);
+    contactCloseBtn.addEventListener("click", closeContact);
+
+    // Mobile menu toggle
+    const menuBtnMobile = document.getElementById("menuBtnMobile");
+    const mobileMenu = document.getElementById("mobileMenu");
+    let isMenuOpen = false;
+    menuBtnMobile.addEventListener("click", () => {
+      isMenuOpen = !isMenuOpen;
+      mobileMenu.classList.toggle("hidden", !isMenuOpen);
+    });
+    mobileMenu.querySelectorAll("a").forEach(a => {
+      a.addEventListener("click", () => {
+        isMenuOpen = false;
+        mobileMenu.classList.add("hidden");
+      });
+    });
+
+    // Mouse tracking: custom cursor + tilt
+    const cursorRing = document.getElementById("cursorRing");
+    const cursorDot = document.getElementById("cursorDot");
+    const tiltWrapper = document.getElementById("tiltWrapper");
+
+    let mousePos = { x: 0, y: 0 };
+    let dotPos = { x: 0, y: 0 };
+
+    window.addEventListener("mousemove", (e) => {
+      mousePos = { x: e.clientX, y: e.clientY };
+      cursorDot.style.left = mousePos.x + "px";
+      cursorDot.style.top = mousePos.y + "px";
+
+      // Can tilt (same formula)
+      const x = (window.innerWidth / 2 - e.clientX) / 25;
+      const y = (window.innerHeight / 2 - e.clientY) / 25;
+      tiltWrapper.style.transform = `rotateY(${x}deg) rotateX(${-y}deg)`;
+    }, { passive: true });
+
+    function animateCursor() {
+      dotPos = {
+        x: dotPos.x + (mousePos.x - dotPos.x) * 0.15,
+        y: dotPos.y + (mousePos.y - dotPos.y) * 0.15,
+      };
+      cursorRing.style.left = dotPos.x + "px";
+      cursorRing.style.top = dotPos.y + "px";
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+    // Hide placeholder labels when images are present
+    function toggleSlotLabels() {
+      const ids = ["storyVisualImg","galleryImg1","galleryImg2","galleryImg3","galleryImg4"];
+      ids.forEach((id) => {
+        const img = document.getElementById(id);
+        if (!img) return;
+        const label = img.parentElement && img.parentElement.querySelector(".img-slot-label");
+        if (!label) return;
+        const hasSrc = !!(img.getAttribute("src") && img.getAttribute("src").trim().length > 0);
+        label.style.display = hasSrc ? "none" : "grid";
+      });
+    }
+    toggleSlotLabels();
+
+  </script>
+</body>
+</html>
